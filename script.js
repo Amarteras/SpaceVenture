@@ -23,7 +23,9 @@ const startBtn = document.getElementById("startBtn");
    2. CANVAS SETTINGS
 ================================= */
 
-const isMobile = window.innerWidth <= 768;
+const isMobile = window.matchMedia(
+    "(pointer: coarse)"
+).matches || window.innerWidth <= 768;
 
 if (isMobile) {
     canvas.width = 450;
