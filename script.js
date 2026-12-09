@@ -170,6 +170,31 @@ function moveBullets() {
     }
 }
 
+function checkCollision() {
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        const bullet = bullets[i];
+
+        const hit =
+            bullet.x < enemy.x + enemy.width &&
+            bullet.x + bullet.width > enemy.x &&
+            bullet.y < enemy.y + enemy.height &&
+            bullet.y + bullet.height > enemy.y;
+
+        if (hit) {
+            // Remove bullet
+            bullets.splice(i, 1);
+
+            // Add score
+            score += 10;
+            scoreDisplay.textContent = score;
+
+            // Reset enemy position
+            enemy.y = -enemy.height;
+            enemy.x = Math.random() * (canvas.width - enemy.width);
+        }
+    }
+}
+
 
 /* =================================
    7. DRAW SPACESHIP
@@ -288,6 +313,8 @@ function gameLoop() {
     movePlayer();
     moveEnemy();
     moveBullets();
+    checkCollision();
+    
     drawGame();
 
 
