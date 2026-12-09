@@ -41,6 +41,10 @@ if (isMobile) {
 let score = 0;
 let lives = 3;
 let gameRunning = false;
+let isShooting = false;
+let lastShotTime = 0;
+
+const shootDelay = 200;
 
 const stars = [];
 
@@ -135,7 +139,7 @@ document.addEventListener("keydown", function(event) {
 
     //spacebar as bullet triger
     if (key === " " && gameRunning) {
-    shootBullet();
+    isShooting = true;
 }
 
 });
@@ -146,8 +150,103 @@ document.addEventListener("keyup", function(event) {
 
     keys[key] = false;
 
+    if (key === " ") {
+        isShooting = false;
+    }
+
 });
 
+/* =========================
+   MOBILE TOUCH CONTROLS
+========================= */
+
+let isDragging = false;
+
+function movePlayerTouch(event) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    player.x = (event.clientX - rect.left) * scaleX
+               - player.width / 2;
+
+    player.y = (event.clientY - rect.top) * scaleY
+               - player.height / 2;
+
+    // Keep player inside canvas
+
+    player.x = Math.max(
+        0,
+        Math.min(player.x, canvas.width - player.width)
+    );
+
+    player.y = Math.max(
+        0,
+        Math.min(player.y, canvas.height - player.height)
+    );
+}
+
+canvas.addEventListener("pointerdown", function(event) {
+
+    if (!isMobile || !gameRunning) return;
+
+    isDragging = true;
+
+    canvas.setPointerCapture(event.pointerId);
+
+    movePlayerTouch(event);
+});
+
+canvas.addEventListener("pointermove", function(event) {
+
+    if (!isDragging || !gameRunning) return;
+
+    movePlayerTouch(event);
+});
+
+canvas.addEventListener("pointerup", function() {
+
+    isDragging = false;
+});
+
+canvas.addEventListener("pointercancel", function() {
+
+    isDragging = false;
+});
+
+/* =================================
+   MOBILE SHOOT BUTTON
+================================= */
+
+const shootBtn = document.getElementById("shootBtn");
+
+    shootBtn.addEventListener("pointerdown", function(event) {
+
+        event.preventDefault();
+
+        if (!gameRunning) return;
+
+        shootBtn.setPointerCapture(event.pointerId);
+
+        isShooting = true;
+    });
+
+    shootBtn.addEventListener("pointerup", function() {
+
+        isShooting = false;
+    });
+
+    shootBtn.addEventListener("pointercancel", function() {
+
+        isShooting = false;
+    });
+
+    shootBtn.addEventListener("lostpointercapture", function() {
+
+        isShooting = false;
+    });
 
 /* =================================
    6. PLAYER MOVEMENT
@@ -234,6 +333,20 @@ function shootBullet() {
     });
 }
 
+function handleShooting() {
+
+    if (!isShooting || !gameRunning) return;
+
+    const currentTime = performance.now();
+
+    if (currentTime - lastShotTime >= shootDelay) {
+
+        shootBullet();
+
+        lastShotTime = currentTime;
+    }
+}
+
 function moveBullets() {
     for (let i = bullets.length - 1; i >= 0; i--) {
         bullets[i].y -= bullets[i].speed;
@@ -303,6 +416,8 @@ function checkPlayerCollision() {
 
 function endGame() {
     gameRunning = false;
+    isShooting = false;
+    isDragging = false;
 
     gameOverlay.style.display = "flex";
 
@@ -497,6 +612,7 @@ function drawGame() {
 ================================= */
 
 function gameLoop() {
+
     if (!gameRunning) return;
 
     moveStars();
@@ -504,6 +620,8 @@ function gameLoop() {
 
     movePlayer();
     moveEnemy();
+
+    handleShooting();
     moveBullets();
 
     checkCollision();
@@ -541,6 +659,9 @@ startBtn.addEventListener("click", function () {
     enemies[2].y = 100;
 
     bullets.length = 0;
+    isShooting = false;
+    lastShotTime = 0;
+    isDragging = false;
 
     gameRunning = true;
 
