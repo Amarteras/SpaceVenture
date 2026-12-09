@@ -41,16 +41,64 @@ const player = {
 
 
 /* =========================
-   CANVAS TEST
+   DRAW SPACESHIP
 ========================= */
 
-gameOverlay.style.display = "none";
+function drawPlayer() {
 
-ctx.fillStyle = "#9333ea";
+    ctx.save();
 
-ctx.fillRect(
-    player.x,
-    player.y,
-    player.width,
-    player.height
-);
+    ctx.translate(
+        player.x + player.width / 2,
+        player.y + player.height / 2
+    );
+
+    // Spaceship body
+    ctx.beginPath();
+
+    ctx.moveTo(0, -25);
+    ctx.lineTo(20, 20);
+    ctx.lineTo(0, 12);
+    ctx.lineTo(-20, 20);
+
+    ctx.closePath();
+
+    ctx.fillStyle = "#a855f7";
+    ctx.shadowColor = "#a855f7";
+    ctx.shadowBlur = 20;
+
+    ctx.fill();
+
+    // Spaceship cockpit
+    ctx.beginPath();
+
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+
+    ctx.fillStyle = "#facc15";
+    ctx.shadowColor = "#facc15";
+    ctx.shadowBlur = 15;
+
+    ctx.fill();
+
+    ctx.restore();
+}
+
+/* =========================
+   DRAW GAME
+========================= */
+
+function drawGame() {
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    drawPlayer();
+}
+
+// Initial display
+drawGame();
+
