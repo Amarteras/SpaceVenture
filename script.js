@@ -195,6 +195,39 @@ function checkCollision() {
     }
 }
 
+function checkPlayerCollision() {
+    const hit =
+        player.x < enemy.x + enemy.width &&
+        player.x + player.width > enemy.x &&
+        player.y < enemy.y + enemy.height &&
+        player.y + player.height > enemy.y;
+
+    if (hit) {
+        lives--;
+        livesDisplay.textContent = lives;
+
+        // Reset enemy position
+        enemy.y = -enemy.height;
+        enemy.x = Math.random() * (canvas.width - enemy.width);
+
+        if (lives <= 0) {
+            endGame();
+        }
+    }
+}
+
+function endGame() {
+    gameRunning = false;
+
+    gameOverlay.style.display = "flex";
+
+    gameOverlay.querySelector("h2").textContent = "GAME OVER!";
+    gameOverlay.querySelector("p").textContent =
+        "Your final score: " + score;
+
+    startBtn.textContent = "PLAY AGAIN";
+}
+
 
 /* =================================
    7. DRAW SPACESHIP
@@ -313,12 +346,15 @@ function gameLoop() {
     movePlayer();
     moveEnemy();
     moveBullets();
+
     checkCollision();
-    
+    checkPlayerCollision();
+
     drawGame();
 
-
-    requestAnimationFrame(gameLoop);
+    if (gameRunning) {
+        requestAnimationFrame(gameLoop);
+    }
 }
 
 
@@ -327,7 +363,22 @@ function gameLoop() {
 ================================= */
 
 startBtn.addEventListener("click", function () {
+    score = 0;
+    lives = 3;
+
+    scoreDisplay.textContent = score;
+    livesDisplay.textContent = lives;
+
+    player.x = 425;
+    player.y = 350;
+
+    enemy.x = 200;
+    enemy.y = 50;
+
+    bullets.length = 0;
+
     gameRunning = true;
+
     gameOverlay.style.display = "none";
 
     gameLoop();
