@@ -35,6 +35,30 @@ let score = 0;
 let lives = 3;
 let gameRunning = false;
 
+const stars = [];
+
+for (let i = 0; i < 80; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 2 + 1
+    });
+}
+
+const asteroids = [];
+
+for (let i = 0; i < 8; i++) {
+    asteroids.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 15 + 10,
+        speed: Math.random() * 2 + 1,
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: (Math.random() - 0.5) * 0.04
+    });
+}
+
 
 /* =================================
    4. PLAYER SETTINGS
@@ -54,7 +78,7 @@ const enemies = [
         y: 50,
         width: 40,
         height: 40,
-        speed: 1,
+        speed: 1.5,
         points: 10
     },
     {
@@ -70,7 +94,7 @@ const enemies = [
         y: 100,
         width: 40,
         height: 40,
-        speed: 3,
+        speed: 2.5,
         points: 30
     }
 ];
@@ -166,6 +190,29 @@ function moveEnemy() {
         if (enemy.y > canvas.height) {
             enemy.y = -enemy.height;
             enemy.x = Math.random() * (canvas.width - enemy.width);
+        }
+    });
+}
+
+function moveStars() {
+    stars.forEach(function(star) {
+        star.y += star.speed;
+
+        if (star.y > canvas.height) {
+            star.y = 0;
+            star.x = Math.random() * canvas.width;
+        }
+    });
+}
+
+function moveAsteroids() {
+    asteroids.forEach(function(asteroid) {
+        asteroid.y += asteroid.speed;
+        asteroid.rotation += asteroid.rotationSpeed;
+
+        if (asteroid.y > canvas.height + asteroid.size) {
+            asteroid.y = -asteroid.size;
+            asteroid.x = Math.random() * canvas.width;
         }
     });
 }
@@ -311,12 +358,12 @@ function drawEnemy() {
         ctx.save();
 
         // Different colors based on speed
-        if (enemy.speed === 1) {
-            ctx.fillStyle = "#60A5FA";
+        if (enemy.speed === 1.5) {
+            ctx.fillStyle = "#0073ff";
         } else if (enemy.speed === 2) {
             ctx.fillStyle = "#FACC15";
         } else {
-            ctx.fillStyle = "#EF4444";
+            ctx.fillStyle = "#ff7700";
         }
 
         ctx.shadowColor = ctx.fillStyle;
@@ -330,6 +377,62 @@ function drawEnemy() {
         ctx.closePath();
 
         ctx.fill();
+        ctx.restore();
+    });
+}
+
+function drawStars() {
+    ctx.save();
+
+    ctx.fillStyle = "#FACC15";
+    ctx.shadowColor = "#FACC15";
+    ctx.shadowBlur = 5;
+
+    stars.forEach(function(star) {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    ctx.restore();
+}
+
+function drawAsteroids() {
+    asteroids.forEach(function(asteroid) {
+        ctx.save();
+
+        ctx.translate(asteroid.x, asteroid.y);
+        ctx.rotate(asteroid.rotation);
+
+        // Asteroid body
+        ctx.fillStyle = "#77717F";
+        ctx.strokeStyle = "#B8AFC2";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(-asteroid.size, -asteroid.size * 0.5);
+        ctx.lineTo(-asteroid.size * 0.3, -asteroid.size);
+        ctx.lineTo(asteroid.size * 0.7, -asteroid.size * 0.8);
+        ctx.lineTo(asteroid.size, 0);
+        ctx.lineTo(asteroid.size * 0.5, asteroid.size);
+        ctx.lineTo(-asteroid.size * 0.6, asteroid.size * 0.8);
+        ctx.closePath();
+
+        ctx.fill();
+        ctx.stroke();
+
+        // Asteroid crater
+        ctx.fillStyle = "#514B59";
+        ctx.beginPath();
+        ctx.arc(
+            asteroid.size * 0.3,
+            -asteroid.size * 0.2,
+            asteroid.size * 0.2,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
         ctx.restore();
     });
 }
@@ -368,13 +471,17 @@ function drawGame() {
         canvas.height
     );
 
+    
+    //draw asteroid and stars
+    drawStars();
+    drawAsteroids();
+
     // draw spaceship
     drawPlayer();
     drawEnemy();
 
     //draw bullet
     drawBullets();
-
 }
 
 
@@ -384,6 +491,9 @@ function drawGame() {
 
 function gameLoop() {
     if (!gameRunning) return;
+
+    moveStars();
+    moveAsteroids();
 
     movePlayer();
     moveEnemy();
