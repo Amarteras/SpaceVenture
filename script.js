@@ -54,21 +54,24 @@ const enemies = [
         y: 50,
         width: 40,
         height: 40,
-        speed: 1
+        speed: 1,
+        points: 10
     },
     {
         x: 400,
         y: 150,
         width: 40,
         height: 40,
-        speed: 2
+        speed: 2,
+        points: 20
     },
     {
         x: 650,
         y: 100,
         width: 40,
         height: 40,
-        speed: 4
+        speed: 3,
+        points: 30
     }
 ];
 
@@ -208,7 +211,7 @@ function checkCollision() {
                 bullets.splice(i, 1);
 
                 // Add score
-                score += 10;
+                score += enemy.points;
                 scoreDisplay.textContent = score;
 
                 // Reset enemy position
