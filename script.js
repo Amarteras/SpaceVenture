@@ -1,7 +1,13 @@
 
-/* =========================
-   GAME ELEMENTS
-========================= */
+/* =================================
+   SPACE VENTURE
+   JavaScript Game System
+================================= */
+
+
+/* =================================
+   1. GAME ELEMENTS
+================================= */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -12,24 +18,27 @@ const livesDisplay = document.getElementById("lives");
 const gameOverlay = document.getElementById("gameOverlay");
 const startBtn = document.getElementById("startBtn");
 
-/* =========================
-   CANVAS SETTINGS
-========================= */
+
+/* =================================
+   2. CANVAS SETTINGS
+================================= */
 
 canvas.width = 900;
 canvas.height = 450;
 
-/* =========================
-   GAME VARIABLES
-========================= */
+
+/* =================================
+   3. GAME VARIABLES
+================================= */
 
 let score = 0;
 let lives = 3;
 let gameRunning = false;
 
-/* =========================
-   PLAYER SETTINGS
-========================= */
+
+/* =================================
+   4. PLAYER SETTINGS
+================================= */
 
 const player = {
     x: 425,
@@ -40,14 +49,84 @@ const player = {
 };
 
 
-/* =========================
-   DRAW SPACESHIP
-========================= */
+/* =================================
+   5. KEYBOARD CONTROLS
+================================= */
+
+const keys = {};
+
+document.addEventListener("keydown", function(event) {
+
+    const key = event.key.toLowerCase();
+
+    keys[key] = true;
+
+    // Prevent arrow keys from scrolling the page
+    if (key.startsWith("arrow") || key === " ") {
+        event.preventDefault();
+    }
+
+});
+
+document.addEventListener("keyup", function(event) {
+
+    const key = event.key.toLowerCase();
+
+    keys[key] = false;
+
+});
+
+
+/* =================================
+   6. PLAYER MOVEMENT
+================================= */
+
+function movePlayer() {
+
+    // Move Up
+    if (keys["w"] || keys["arrowup"]) {
+        player.y -= player.speed;
+    }
+
+    // Move Down
+    if (keys["s"] || keys["arrowdown"]) {
+        player.y += player.speed;
+    }
+
+    // Move Left
+    if (keys["a"] || keys["arrowleft"]) {
+        player.x -= player.speed;
+    }
+
+    // Move Right
+    if (keys["d"] || keys["arrowright"]) {
+        player.x += player.speed;
+    }
+
+    // Keep spaceship inside canvas
+
+    player.x = Math.max(
+        0,
+        Math.min(canvas.width - player.width, player.x)
+    );
+
+    player.y = Math.max(
+        0,
+        Math.min(canvas.height - player.height, player.y)
+    );
+
+}
+
+
+/* =================================
+   7. DRAW SPACESHIP
+================================= */
 
 function drawPlayer() {
 
     ctx.save();
 
+    // Set spaceship center position
     ctx.translate(
         player.x + player.width / 2,
         player.y + player.height / 2
@@ -81,14 +160,17 @@ function drawPlayer() {
     ctx.fill();
 
     ctx.restore();
+
 }
 
-/* =========================
-   DRAW GAME
-========================= */
+
+/* =================================
+   8. DRAW GAME
+================================= */
 
 function drawGame() {
 
+    // Clear previous frame
     ctx.clearRect(
         0,
         0,
@@ -96,9 +178,32 @@ function drawGame() {
         canvas.height
     );
 
+    // Draw spaceship
     drawPlayer();
+
 }
 
-// Initial display
-drawGame();
 
+/* =================================
+   9. GAME LOOP
+================================= */
+
+function gameLoop() {
+
+    // Update player position
+    movePlayer();
+
+    // Refresh game screen
+    drawGame();
+
+    // Repeat animation
+    requestAnimationFrame(gameLoop);
+
+}
+
+
+/* =================================
+   10. START GAME LOOP
+================================= */
+
+gameLoop();
