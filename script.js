@@ -23,8 +23,15 @@ const startBtn = document.getElementById("startBtn");
    2. CANVAS SETTINGS
 ================================= */
 
-canvas.width = 900;
-canvas.height = 450;
+const isMobile = window.innerWidth <= 768;
+
+if (isMobile) {
+    canvas.width = 450;
+    canvas.height = 600;
+} else {
+    canvas.width = 900;
+    canvas.height = 450;
+}
 
 
 /* =================================
@@ -65,8 +72,8 @@ for (let i = 0; i < 8; i++) {
 ================================= */
 
 const player = {
-    x: 425,
-    y: 350,
+    x: canvas.width / 2 - 25,
+    y: canvas.height - 100,
     width: 50,
     height: 50,
     speed: 5
@@ -74,7 +81,7 @@ const player = {
 
 const enemies = [
     {
-        x: 150,
+        x: canvas.width * 0.2,
         y: 50,
         width: 40,
         height: 40,
@@ -82,7 +89,7 @@ const enemies = [
         points: 10
     },
     {
-        x: 400,
+        x: canvas.width * 0.5,
         y: 150,
         width: 40,
         height: 40,
@@ -90,7 +97,7 @@ const enemies = [
         points: 20
     },
     {
-        x: 650,
+        x: canvas.width * 0.8,
         y: 100,
         width: 40,
         height: 40,
@@ -521,16 +528,16 @@ startBtn.addEventListener("click", function () {
     scoreDisplay.textContent = score;
     livesDisplay.textContent = lives;
 
-    player.x = 425;
-    player.y = 350;
+    player.x = canvas.width / 2 - player.width / 2;
+    player.y = canvas.height - 100;
 
-    enemies[0].x = 150;
+    enemies[0].x = canvas.width * 0.2;
     enemies[0].y = 50;
 
-    enemies[1].x = 400;
+    enemies[1].x = canvas.width * 0.5;
     enemies[1].y = 150;
 
-    enemies[2].x = 650;
+    enemies[2].x = canvas.width * 0.8;
     enemies[2].y = 100;
 
     bullets.length = 0;
@@ -543,3 +550,6 @@ startBtn.addEventListener("click", function () {
 });
 
 drawGame();
+
+
+
