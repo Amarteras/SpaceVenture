@@ -48,13 +48,29 @@ const player = {
     speed: 5
 };
 
-const enemy = {
-    x: 200,
-    y: 50,
-    width: 40,
-    height: 40,
-    speed: 2
-};
+const enemies = [
+    {
+        x: 150,
+        y: 50,
+        width: 40,
+        height: 40,
+        speed: 1
+    },
+    {
+        x: 400,
+        y: 150,
+        width: 40,
+        height: 40,
+        speed: 2
+    },
+    {
+        x: 650,
+        y: 100,
+        width: 40,
+        height: 40,
+        speed: 4
+    }
+];
 
 const bullets = [];
 
@@ -140,13 +156,15 @@ function movePlayer() {
 }
 
 function moveEnemy() {
-    enemy.y += enemy.speed;
+    enemies.forEach(function(enemy){
+        enemy.y += enemy.speed;
 
-    // Reset enemy bila sampai bawah
-    if (enemy.y > canvas.height) {
-        enemy.y = -enemy.height;
-        enemy.x = Math.random() * (canvas.width - enemy.width);
-    }
+        // reset enemy bila sampai bawah
+        if (enemy.y > canvas.height) {
+            enemy.y = -enemy.height;
+            enemy.x = Math.random() * (canvas.width - enemy.width);
+        }
+    });
 }
 
 function shootBullet() {
@@ -170,51 +188,61 @@ function moveBullets() {
     }
 }
 
+
 function checkCollision() {
     for (let i = bullets.length - 1; i >= 0; i--) {
         const bullet = bullets[i];
 
-        const hit =
-            bullet.x < enemy.x + enemy.width &&
-            bullet.x + bullet.width > enemy.x &&
-            bullet.y < enemy.y + enemy.height &&
-            bullet.y + bullet.height > enemy.y;
+        for (let j = enemies.length - 1; j >= 0; j--) {
+            const enemy = enemies[j];
 
-        if (hit) {
-            // Remove bullet
-            bullets.splice(i, 1);
+            const hit =
+                bullet.x < enemy.x + enemy.width &&
+                bullet.x + bullet.width > enemy.x &&
+                bullet.y < enemy.y + enemy.height &&
+                bullet.y + bullet.height > enemy.y;
 
-            // Add score
-            score += 10;
-            scoreDisplay.textContent = score;
+            if (hit) {
+                
+                // Remove bullet
+                bullets.splice(i, 1);
 
-            // Reset enemy position
-            enemy.y = -enemy.height;
-            enemy.x = Math.random() * (canvas.width - enemy.width);
+                // Add score
+                score += 10;
+                scoreDisplay.textContent = score;
+
+                // Reset enemy position
+                enemy.y = -enemy.height;
+                enemy.x = Math.random() * (canvas.width - enemy.width);
+
+                break;
+            }
         }
     }
 }
 
 function checkPlayerCollision() {
-    const hit =
-        player.x < enemy.x + enemy.width &&
-        player.x + player.width > enemy.x &&
-        player.y < enemy.y + enemy.height &&
-        player.y + player.height > enemy.y;
+    enemies.forEach(function(enemy) {
+        const hit =
+            player.x < enemy.x + enemy.width &&
+            player.x + player.width > enemy.x &&
+            player.y < enemy.y + enemy.height &&
+            player.y + player.height > enemy.y;
 
-    if (hit) {
-        lives--;
-        livesDisplay.textContent = lives;
+        if (hit) {
+            lives--;
+            livesDisplay.textContent = lives;
 
-        // Reset enemy position
-        enemy.y = -enemy.height;
-        enemy.x = Math.random() * (canvas.width - enemy.width);
+            enemy.y = -enemy.height;
+            enemy.x = Math.random() * (canvas.width - enemy.width);
 
-        if (lives <= 0) {
-            endGame();
+            if (lives <= 0) {
+                endGame();
+            }
         }
-    }
+    });
 }
+
 
 function endGame() {
     gameRunning = false;
@@ -274,22 +302,33 @@ function drawPlayer() {
 
 }
 
+
 function drawEnemy() {
-    ctx.save();
+    enemies.forEach(function(enemy) {
+        ctx.save();
 
-    ctx.fillStyle = "#FACC15";
-    ctx.shadowColor = "#FACC15";
-    ctx.shadowBlur = 15;
+        // Different colors based on speed
+        if (enemy.speed === 1) {
+            ctx.fillStyle = "#60A5FA";
+        } else if (enemy.speed === 2) {
+            ctx.fillStyle = "#FACC15";
+        } else {
+            ctx.fillStyle = "#EF4444";
+        }
 
-    // Enemy spaceship body
-    ctx.beginPath();
-    ctx.moveTo(enemy.x + 20, enemy.y + 40);
-    ctx.lineTo(enemy.x, enemy.y);
-    ctx.lineTo(enemy.x + 40, enemy.y);
-    ctx.closePath();
-    ctx.fill();
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 15;
 
-    ctx.restore();
+        // Enemy spaceship body
+        ctx.beginPath();
+        ctx.moveTo(enemy.x + 20, enemy.y + 40);
+        ctx.lineTo(enemy.x, enemy.y);
+        ctx.lineTo(enemy.x + 40, enemy.y);
+        ctx.closePath();
+
+        ctx.fill();
+        ctx.restore();
+    });
 }
 
 function drawBullets() {
@@ -372,8 +411,14 @@ startBtn.addEventListener("click", function () {
     player.x = 425;
     player.y = 350;
 
-    enemy.x = 200;
-    enemy.y = 50;
+    enemies[0].x = 150;
+    enemies[0].y = 50;
+
+    enemies[1].x = 400;
+    enemies[1].y = 150;
+
+    enemies[2].x = 650;
+    enemies[2].y = 100;
 
     bullets.length = 0;
 
