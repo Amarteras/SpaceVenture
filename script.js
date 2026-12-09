@@ -48,6 +48,14 @@ const player = {
     speed: 5
 };
 
+const enemy = {
+    x: 200,
+    y: 50,
+    width: 40,
+    height: 40,
+    speed: 2
+};
+
 
 /* =================================
    5. KEYBOARD CONTROLS
@@ -117,6 +125,16 @@ function movePlayer() {
 
 }
 
+function moveEnemy() {
+    enemy.y += enemy.speed;
+
+    // Reset enemy bila sampai bawah
+    if (enemy.y > canvas.height) {
+        enemy.y = -enemy.height;
+        enemy.x = Math.random() * (canvas.width - enemy.width);
+    }
+}
+
 
 /* =================================
    7. DRAW SPACESHIP
@@ -163,6 +181,24 @@ function drawPlayer() {
 
 }
 
+function drawEnemy() {
+    ctx.save();
+
+    ctx.fillStyle = "#FACC15";
+    ctx.shadowColor = "#FACC15";
+    ctx.shadowBlur = 15;
+
+    // Enemy spaceship body
+    ctx.beginPath();
+    ctx.moveTo(enemy.x + 20, enemy.y + 40);
+    ctx.lineTo(enemy.x, enemy.y);
+    ctx.lineTo(enemy.x + 40, enemy.y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+}
+
 
 /* =================================
    8. DRAW GAME
@@ -180,6 +216,7 @@ function drawGame() {
 
     // Draw spaceship
     drawPlayer();
+    drawEnemy();
 
 }
 
@@ -192,6 +229,7 @@ function gameLoop() {
     if (!gameRunning) return;
 
     movePlayer();
+    moveEnemy();
     drawGame();
 
     requestAnimationFrame(gameLoop);
