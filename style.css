@@ -11,7 +11,7 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #080d1a;
+    background: #050509;
     color: white;
     min-height: 100vh;
 
@@ -41,8 +41,9 @@ body {
 .game-header h1 {
     font-size: 38px;
     letter-spacing: 5px;
-    color: #38bdf8;
-    text-shadow: 0 0 15px #0284c7;
+    color: #c084fc;
+    text-shadow: 0 0 15px #a855f7,
+                 0 0 30px #9333ea;
 }
 
 .game-header p {
@@ -63,8 +64,8 @@ body {
 }
 
 .info-box {
-    background: #111c30;
-    border: 1px solid #263b5c;
+    background: #110b1c;
+    border: 1px solid #7135a8;
     border-radius: 10px;
     padding: 15px;
     flex: 1;
@@ -78,7 +79,7 @@ body {
 
 .info-box h2 {
     margin-top: 8px;
-    color: #38bdf8;
+    color: #d8b4fe;
     font-size: 25px;
 }
 
@@ -91,13 +92,34 @@ body {
     width: 100%;
     height: 450px;
 
-    background: #050a14;
-    border: 2px solid #1e3a5f;
+    background: #030305;
+    border: 2px solid #9333ea;
     border-radius: 12px;
 
     overflow: hidden;
 
-    box-shadow: 0 0 25px rgba(14, 165, 233, 0.15);
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.25);
+}
+
+/* =========================
+   YELLOW STARS
+========================= */
+
+.game-area::before {
+    content: "✦   ·   ✧   ·   ✦   ·   ✧";
+    position: absolute;
+
+    top: 15%;
+    left: 10%;
+
+    color: #facc15;
+    font-size: 18px;
+    letter-spacing: 25px;
+
+    text-shadow: 0 0 10px #facc15;
+
+    pointer-events: none;
+    opacity: 0.8;
 }
 
 #gameCanvas {
@@ -119,11 +141,11 @@ body {
     justify-content: center;
     align-items: center;
 
-    background: rgba(5, 10, 20, 0.85);
+    background: rgba(5, 3, 10, 0.88);
 }
 
 .game-overlay h2 {
-    color: #38bdf8;
+    color: #c084fc;
     font-size: 28px;
     letter-spacing: 2px;
 }
@@ -141,7 +163,7 @@ body {
 #startBtn {
     padding: 14px 35px;
 
-    background: #0284c7;
+    background: #9333ea;
     color: white;
 
     border: none;
@@ -156,9 +178,9 @@ body {
 }
 
 #startBtn:hover {
-    background: #38bdf8;
-    color: #080d1a;
-    box-shadow: 0 0 20px #0284c7;
+    background: #c084fc;
+    color: #050509;
+    box-shadow: 0 0 20px #a855f7;
     transform: scale(1.05);
 }
 
