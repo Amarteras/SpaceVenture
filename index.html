@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Space Venture - Space Shooter</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="game-container">
+
+        <!-- Game Header -->
+        <header class="game-header">
+            <h1>SPACE VENTURE</h1>
+            <p>Explore the galaxy. Survive the battle.</p>
+        </header>
+
+        <!-- Game Statistics -->
+        <section class="game-info">
+
+            <div class="info-box">
+                <span>SCORE</span>
+                <h2 id="score">0</h2>
+            </div>
+
+            <div class="info-box">
+                <span>LIVES</span>
+                <h2 id="lives">3</h2>
+            </div>
+
+        </section>
+
+        <!-- Main Game Area -->
+        <section class="game-area">
+
+            <canvas id="gameCanvas"></canvas>
+
+            <div class="game-overlay" id="gameOverlay">
+
+                <h2>READY FOR LAUNCH?</h2>
+
+                <p>
+                    Prepare your spaceship for an adventure.
+                </p>
+
+                <button id="startBtn">
+                    START GAME
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- Game Controls -->
+        <footer class="game-controls">
+
+            <p>MOVE: ARROW KEYS / WASD</p>
+
+            <p>SHOOT: SPACEBAR</p>
+
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
