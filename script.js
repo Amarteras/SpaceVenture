@@ -43,6 +43,9 @@ if (isMobile) {
 let score = 0;
 let lives = 3;
 let gameRunning = false;
+let gamePaused = false;
+let animationFrameId = null;
+
 let isShooting = false;
 let lastShotTime = 0;
 
@@ -140,7 +143,7 @@ document.addEventListener("keydown", function(event) {
     }
 
     //spacebar as bullet triger
-    if (key === " " && gameRunning) {
+    if (key === " " && gameRunning && !gamePaused) {
     isShooting = true;
 }
 
@@ -192,7 +195,7 @@ function movePlayerTouch(event) {
 
 canvas.addEventListener("pointerdown", function(event) {
 
-    if (!isMobile || !gameRunning) return;
+    if (!isMobile || !gameRunning || gamePaused) return;
 
     isDragging = true;
 
@@ -203,7 +206,7 @@ canvas.addEventListener("pointerdown", function(event) {
 
 canvas.addEventListener("pointermove", function(event) {
 
-    if (!isDragging || !gameRunning) return;
+    if (!isDragging || !gameRunning || gamePaused) return;
 
     movePlayerTouch(event);
 });
@@ -228,7 +231,7 @@ const shootBtn = document.getElementById("shootBtn");
 
         event.preventDefault();
 
-        if (!gameRunning) return;
+        if (!gameRunning || gamePaused) return;
 
         shootBtn.setPointerCapture(event.pointerId);
 
@@ -417,13 +420,20 @@ function checkPlayerCollision() {
 
 
 function endGame() {
+
     gameRunning = false;
-    isShooting = false;
-    isDragging = false;
+    gamePaused = false;
+
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+
+    resetControls();
 
     gameOverlay.style.display = "flex";
 
-    gameOverlay.querySelector("h2").textContent = "GAME OVER!";
+    gameOverlay.querySelector("h2").textContent =
+        "GAME OVER!";
+
     gameOverlay.querySelector("p").textContent =
         "Your final score: " + score;
 
@@ -608,6 +618,72 @@ function drawGame() {
     drawBullets();
 }
 
+/* =================================
+   AUTO PAUSE & RESUME SYSTEM
+================================= */
+
+function resetControls() {
+
+    isShooting = false;
+    isDragging = false;
+
+    Object.keys(keys).forEach(function(key) {
+        keys[key] = false;
+    });
+}
+
+function pauseGame() {
+
+    if (!gameRunning || gamePaused) return;
+
+    gamePaused = true;
+
+    resetControls();
+
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+}
+
+function resumeGame() {
+
+    if (!gameRunning || !gamePaused) return;
+
+    gamePaused = false;
+
+    resetControls();
+
+    lastShotTime = performance.now();
+
+    animationFrameId = requestAnimationFrame(gameLoop);
+}
+
+function checkPauseState() {
+
+    const isLandscape = window.matchMedia(
+        "(orientation: landscape)"
+    ).matches;
+
+    if (document.hidden || (isMobile && isLandscape)) {
+
+        pauseGame();
+
+    } else {
+
+        resumeGame();
+    }
+}
+
+// Detect orientation changes
+window.matchMedia(
+    "(orientation: landscape)"
+).addEventListener("change", checkPauseState);
+
+// Detect browser tab changes
+document.addEventListener(
+    "visibilitychange",
+    checkPauseState
+);
+
 
 /* =================================
    9. GAME LOOP
@@ -615,7 +691,7 @@ function drawGame() {
 
 function gameLoop() {
 
-    if (!gameRunning) return;
+    if (!gameRunning || gamePaused) return;
 
     moveStars();
     moveAsteroids();
@@ -631,8 +707,9 @@ function gameLoop() {
 
     drawGame();
 
-    if (gameRunning) {
-        requestAnimationFrame(gameLoop);
+    if (gameRunning && !gamePaused) {
+
+        animationFrameId = requestAnimationFrame(gameLoop);
     }
 }
 
@@ -665,11 +742,21 @@ startBtn.addEventListener("click", function () {
     lastShotTime = 0;
     isDragging = false;
 
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+
     gameRunning = true;
+    gamePaused = false;
+
+    resetControls();
 
     gameOverlay.style.display = "none";
 
-    gameLoop();
+    checkPauseState();
+
+    if (!gamePaused) {
+        gameLoop();
+    }
 });
 
 drawGame();
