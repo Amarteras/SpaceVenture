@@ -24,8 +24,8 @@ const startBtn = document.getElementById("startBtn");
 ================================= */
 
 const isMobile = window.matchMedia(
-    "(pointer: coarse)"
-).matches || window.innerWidth <= 768;
+    "(hover: none) and (pointer: coarse)"
+).matches;
 
 if (isMobile) {
     canvas.width = 450;
