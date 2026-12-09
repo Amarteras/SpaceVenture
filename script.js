@@ -56,6 +56,15 @@ const enemy = {
     speed: 2
 };
 
+const bullets = [];
+
+const bulletSettings = {
+    width: 5,
+    height: 15,
+    speed: 7,
+    color: "#ff2200"
+};
+
 
 /* =================================
    5. KEYBOARD CONTROLS
@@ -69,10 +78,15 @@ document.addEventListener("keydown", function(event) {
 
     keys[key] = true;
 
-    // Prevent arrow keys from scrolling the page
+    // prevent arrow keys from scrolling the page
     if (key.startsWith("arrow") || key === " ") {
         event.preventDefault();
     }
+
+    //spacebar as bullet triger
+    if (key === " " && gameRunning) {
+    shootBullet();
+}
 
 });
 
@@ -132,6 +146,27 @@ function moveEnemy() {
     if (enemy.y > canvas.height) {
         enemy.y = -enemy.height;
         enemy.x = Math.random() * (canvas.width - enemy.width);
+    }
+}
+
+function shootBullet() {
+    bullets.push({
+        x: player.x + player.width / 2 - bulletSettings.width / 2,
+        y: player.y,
+        width: bulletSettings.width,
+        height: bulletSettings.height,
+        speed: bulletSettings.speed
+    });
+}
+
+function moveBullets() {
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        bullets[i].y -= bullets[i].speed;
+
+        // remove bullet when it leaves the screen
+        if (bullets[i].y + bullets[i].height < 0) {
+            bullets.splice(i, 1);
+        }
     }
 }
 
@@ -199,6 +234,25 @@ function drawEnemy() {
     ctx.restore();
 }
 
+function drawBullets() {
+    ctx.save();
+
+    ctx.fillStyle = bulletSettings.color;
+    ctx.shadowColor = bulletSettings.color;
+    ctx.shadowBlur = 15;
+
+    bullets.forEach(function(bullet) {
+        ctx.fillRect(
+            bullet.x,
+            bullet.y,
+            bullet.width,
+            bullet.height
+        );
+    });
+
+    ctx.restore();
+}
+
 
 /* =================================
    8. DRAW GAME
@@ -206,7 +260,7 @@ function drawEnemy() {
 
 function drawGame() {
 
-    // Clear previous frame
+    // clear previous frame
     ctx.clearRect(
         0,
         0,
@@ -214,9 +268,12 @@ function drawGame() {
         canvas.height
     );
 
-    // Draw spaceship
+    // draw spaceship
     drawPlayer();
     drawEnemy();
+
+    //draw bullet
+    drawBullets();
 
 }
 
@@ -230,7 +287,9 @@ function gameLoop() {
 
     movePlayer();
     moveEnemy();
+    moveBullets();
     drawGame();
+
 
     requestAnimationFrame(gameLoop);
 }
