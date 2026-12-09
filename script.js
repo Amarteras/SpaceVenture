@@ -189,16 +189,12 @@ function drawGame() {
 ================================= */
 
 function gameLoop() {
+    if (!gameRunning) return;
 
-    // Update player position
     movePlayer();
-
-    // Refresh game screen
     drawGame();
 
-    // Repeat animation
     requestAnimationFrame(gameLoop);
-
 }
 
 
@@ -206,4 +202,11 @@ function gameLoop() {
    10. START GAME LOOP
 ================================= */
 
-gameLoop();
+startBtn.addEventListener("click", function () {
+    gameRunning = true;
+    gameOverlay.style.display = "none";
+
+    gameLoop();
+});
+
+drawGame();
