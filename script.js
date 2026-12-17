@@ -137,15 +137,29 @@ document.addEventListener("keydown", function(event) {
 
     keys[key] = true;
 
-    // prevent arrow keys from scrolling the page
+    // Prevent arrow keys and spacebar from scrolling
     if (key.startsWith("arrow") || key === " ") {
         event.preventDefault();
     }
 
-    //spacebar as bullet triger
-    if (key === " " && gameRunning && !gamePaused) {
-    isShooting = true;
-}
+    // Desktop Spacebar Controls
+    if (key === " " && !isMobile) {
+
+        // Start or restart game
+        if (!gameRunning && !event.repeat) {
+
+            startBtn.click();
+            return;
+
+        }
+
+        // Shoot during gameplay
+        if (gameRunning && !gamePaused) {
+
+            isShooting = true;
+
+        }
+    }
 
 });
 
