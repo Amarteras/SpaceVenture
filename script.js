@@ -293,6 +293,7 @@ joystickBase.addEventListener("pointerdown", function(event) {
 
     event.preventDefault();
 
+    isDragging = false;
     isJoystickActive = true;
     joystickPointerId = event.pointerId;
 
