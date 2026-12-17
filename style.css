@@ -1,13 +1,13 @@
-
-/* =========================
-   GENERAL SETTINGS
-========================= */
+/* 1. reset default style */
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
+
+
+/* 2. main layout */
 
 body {
     font-family: Arial, sans-serif;
@@ -20,19 +20,14 @@ body {
     align-items: center;
 }
 
-/* =========================
-   GAME CONTAINER
-========================= */
-
 .game-container {
     width: 90%;
     max-width: 900px;
     text-align: center;
 }
 
-/* =========================
-   GAME HEADER
-========================= */
+
+/* 3. game header */
 
 .game-header {
     margin-bottom: 25px;
@@ -42,8 +37,10 @@ body {
     font-size: 38px;
     letter-spacing: 5px;
     color: #c084fc;
-    text-shadow: 0 0 15px #a855f7,
-                 0 0 30px #9333ea;
+
+    text-shadow:
+        0 0 15px #a855f7,
+        0 0 30px #9333ea;
 }
 
 .game-header p {
@@ -52,9 +49,8 @@ body {
     font-size: 14px;
 }
 
-/* =========================
-   GAME INFORMATION
-========================= */
+
+/* 4. score, high score dan lives */
 
 .game-info {
     display: flex;
@@ -69,6 +65,7 @@ body {
     border-radius: 10px;
     padding: 15px;
     flex: 1;
+    min-width: 0;
 }
 
 .info-box span {
@@ -83,9 +80,16 @@ body {
     font-size: 25px;
 }
 
-/* =========================
-   GAME AREA
-========================= */
+
+/* high score warna gold */
+
+#highScore {
+    color: #facc15;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
+}
+
+
+/* 5. main game area */
 
 .game-area {
     position: relative;
@@ -102,10 +106,6 @@ body {
     box-shadow: 0 0 25px rgba(168, 85, 247, 0.25);
 }
 
-/* =========================
-   GAME CANVAS
-========================= */
-
 #gameCanvas {
     display: block;
     width: 100%;
@@ -114,9 +114,8 @@ body {
     touch-action: none;
 }
 
-/* =========================
-   GAME OVERLAY
-========================= */
+
+/* 6. start dan game over screen */
 
 .game-overlay {
     position: absolute;
@@ -142,13 +141,11 @@ body {
     font-size: 14px;
 }
 
-/* =========================
-   START BUTTON
-========================= */
+
+/* start dan restart button */
 
 #startBtn {
     padding: 14px 35px;
-
     background: #9333ea;
     color: white;
 
@@ -166,13 +163,14 @@ body {
 #startBtn:hover {
     background: #c084fc;
     color: #050509;
+
     box-shadow: 0 0 20px #a855f7;
+
     transform: scale(1.05);
 }
 
-/* =========================
-   GAME CONTROLS
-========================= */
+
+/* 7. desktop control */
 
 .game-controls {
     display: flex;
@@ -185,9 +183,10 @@ body {
     letter-spacing: 1px;
 }
 
-/* =========================
-   MOBILE CONTROLS
-========================= */
+
+/* 8. mobile control */
+
+/* hide control ni kalau guna desktop */
 
 .mobile-controls {
     display: none;
@@ -227,15 +226,18 @@ body {
     transform: scale(0.97);
 }
 
-/* =================================
-   MOBILE RESPONSIVE
-================================= */
+
+/* 9. layout untuk mobile */
 
 @media screen and (hover: none) and (pointer: coarse) {
 
-    html, body {
+    /* elak page scroll masa main */
+
+    html,
+    body {
         width: 100%;
         height: 100%;
+
         margin: 0;
         padding: 0;
 
@@ -247,14 +249,15 @@ body {
     body {
         position: fixed;
         inset: 0;
-        min-height: 0;
 
+        min-height: 0;
         align-items: flex-start;
     }
 
     .game-container {
         width: 100%;
         max-width: none;
+
         height: 100dvh;
         max-height: 100dvh;
 
@@ -266,6 +269,9 @@ body {
         overflow: hidden;
         flex-shrink: 0;
     }
+
+
+    /* kecikkan header untuk phone */
 
     .game-header {
         margin-bottom: 10px;
@@ -282,20 +288,31 @@ body {
         margin-top: 5px;
     }
 
+
+    /* bagi tiga kotak score muat dalam phone */
+
     .game-info {
-        gap: 10px;
+        gap: 6px;
         margin-bottom: 10px;
         flex-shrink: 0;
     }
 
     .info-box {
-        padding: 8px;
+        padding: 8px 4px;
+    }
+
+    .info-box span {
+        font-size: 10px;
+        letter-spacing: 1px;
     }
 
     .info-box h2 {
         font-size: 20px;
         margin-top: 4px;
     }
+
+
+    /* game area ikut ruang screen */
 
     .game-area {
         width: 100%;
@@ -319,6 +336,9 @@ body {
         touch-action: none;
     }
 
+
+    /* overlay untuk mobile */
+
     .game-overlay {
         padding: 15px;
     }
@@ -331,9 +351,15 @@ body {
         font-size: 12px;
     }
 
+
+    /* hide desktop control */
+
     .game-controls {
         display: none;
     }
+
+
+    /* show mobile control */
 
     .mobile-controls {
         display: block;
@@ -349,12 +375,11 @@ body {
     #shootBtn {
         padding: 14px;
     }
+
 }
 
 
-/* =================================
-   ROTATE WARNING DESIGN
-================================= */
+/* 10. rotate warning */
 
 .rotate-warning {
     display: none;
@@ -407,13 +432,11 @@ body {
 }
 
 
-/* =================================
-   MOBILE LANDSCAPE RESTRICTION
-================================= */
+/* 11. hide game kalau phone landscape */
 
 @media screen and (hover: none)
-       and (pointer: coarse)
-       and (orientation: landscape) {
+and (pointer: coarse)
+and (orientation: landscape) {
 
     .game-container {
         display: none;
@@ -422,15 +445,15 @@ body {
     .rotate-warning {
         display: flex;
     }
+
 }
 
-/* =================================
-   MOBILE VIRTUAL JOYSTICK
-================================= */
+
+/* 12. joystick dan shoot button untuk portrait */
 
 @media screen and (hover: none)
-       and (pointer: coarse)
-       and (orientation: portrait) {
+and (pointer: coarse)
+and (orientation: portrait) {
 
     .mobile-controls {
         display: flex;
@@ -441,6 +464,7 @@ body {
         margin-top: 10px;
 
         flex-shrink: 0;
+
         touch-action: none;
         user-select: none;
         -webkit-user-select: none;
@@ -451,10 +475,12 @@ body {
         display: flex;
         flex-direction: column;
         align-items: center;
+
         gap: 8px;
     }
 
-    /* Joystick Base */
+
+    /* joystick base */
 
     #joystickBase {
         position: relative;
@@ -476,10 +502,12 @@ body {
         touch-action: none;
     }
 
-    /* Joystick Knob */
+
+    /* joystick yang bergerak */
 
     #joystickKnob {
         position: absolute;
+
         top: 50%;
         left: 50%;
 
@@ -489,6 +517,7 @@ body {
         transform: translate(-50%, -50%);
 
         background: #9333ea;
+
         border: 2px solid #c084fc;
         border-radius: 50%;
 
@@ -497,7 +526,8 @@ body {
         pointer-events: none;
     }
 
-    /* Circular Shoot Button */
+
+    /* shoot button bulat */
 
     #shootBtn {
         width: 90px;
@@ -519,6 +549,8 @@ body {
 
         font-size: 10px;
         letter-spacing: 1px;
+
         color: #94a3b8;
     }
+
 }
