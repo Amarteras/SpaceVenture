@@ -8,7 +8,7 @@
 
     <title>Space Venture - Space Shooter</title>
 
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
@@ -77,8 +77,29 @@
 
         <!-- MOBILE CONTROLS -->
         <div class="mobile-controls">
-            <p>DRAG SPACESHIP TO MOVE</p>
-            <button id="shootBtn">SHOOT</button>
+
+            <!-- Virtual Joystick -->
+            <div class="joystick-container">
+
+                <div id="joystickBase">
+                    <div id="joystickKnob"></div>
+                </div>
+
+                <p>MOVE</p>
+
+            </div>
+
+            <!-- Shoot Button -->
+            <div class="shoot-container">
+
+                <button id="shootBtn" type="button">
+                    SHOOT
+                </button>
+
+                <p>HOLD TO SHOOT</p>
+
+            </div>
+
         </div>
 
     </main>
