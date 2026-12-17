@@ -222,6 +222,114 @@ canvas.addEventListener("pointercancel", function() {
 });
 
 /* =================================
+   MOBILE JOYSTICK CONTROLS
+================================= */
+
+const joystickBase = document.getElementById("joystickBase");
+const joystickKnob = document.getElementById("joystickKnob");
+
+let isJoystickActive = false;
+
+let joystickX = 0;
+let joystickY = 0;
+let joystickPointerId = null;
+
+
+/* Update Joystick Position */
+
+function updateJoystick(event) {
+
+    const rect = joystickBase.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const maxDistance =
+        (rect.width - joystickKnob.offsetWidth) / 2;
+
+    let deltaX = event.clientX - centerX;
+    let deltaY = event.clientY - centerY;
+
+    const distance = Math.hypot(deltaX, deltaY);
+
+    // Keep joystick knob inside the base
+
+    if (distance > maxDistance) {
+
+        deltaX = deltaX / distance * maxDistance;
+        deltaY = deltaY / distance * maxDistance;
+    }
+
+    joystickX = deltaX / maxDistance;
+    joystickY = deltaY / maxDistance;
+
+    joystickKnob.style.transform =
+        `translate(-50%, -50%) translate(${deltaX}px, ${deltaY}px)`;
+}
+
+
+/* Reset Joystick */
+
+function resetJoystick() {
+
+    isJoystickActive = false;
+    joystickPointerId = null;
+
+    joystickX = 0;
+    joystickY = 0;
+
+    joystickKnob.style.transform =
+        "translate(-50%, -50%)";
+}
+
+
+/* Touch Start */
+
+joystickBase.addEventListener("pointerdown", function(event) {
+
+    if (!isMobile || !gameRunning || gamePaused) return;
+
+    if (isJoystickActive) return;
+
+    event.preventDefault();
+
+    isJoystickActive = true;
+    joystickPointerId = event.pointerId;
+
+    joystickBase.setPointerCapture(event.pointerId);
+
+    updateJoystick(event);
+});
+
+
+/* Touch Movement */
+
+joystickBase.addEventListener("pointermove", function(event) {
+
+    if (!isJoystickActive || !gameRunning || gamePaused) return;
+
+    if (event.pointerId !== joystickPointerId) return;
+
+    updateJoystick(event);
+});
+
+
+/* Touch Release */
+
+function releaseJoystick(event) {
+
+    if (event.pointerId !== joystickPointerId) return;
+
+    resetJoystick();
+}
+
+joystickBase.addEventListener("pointerup", releaseJoystick);
+
+joystickBase.addEventListener("pointercancel", releaseJoystick);
+
+joystickBase.addEventListener("lostpointercapture", releaseJoystick);
+
+/* =================================
    MOBILE SHOOT BUTTON
 ================================= */
 
@@ -259,27 +367,39 @@ const shootBtn = document.getElementById("shootBtn");
 
 function movePlayer() {
 
-    // Move Up
-    if (keys["w"] || keys["arrowup"]) {
-        player.y -= player.speed;
+    /* Mobile Movement */
+
+    if (isMobile) {
+
+        if (!isDragging && isJoystickActive) {
+
+            player.x += joystickX * player.speed;
+            player.y += joystickY * player.speed;
+
+        }
+
+    } else {
+
+        /* Desktop Keyboard Movement */
+
+        if (keys["w"] || keys["arrowup"]) {
+            player.y -= player.speed;
+        }
+
+        if (keys["s"] || keys["arrowdown"]) {
+            player.y += player.speed;
+        }
+
+        if (keys["a"] || keys["arrowleft"]) {
+            player.x -= player.speed;
+        }
+
+        if (keys["d"] || keys["arrowright"]) {
+            player.x += player.speed;
+        }
     }
 
-    // Move Down
-    if (keys["s"] || keys["arrowdown"]) {
-        player.y += player.speed;
-    }
-
-    // Move Left
-    if (keys["a"] || keys["arrowleft"]) {
-        player.x -= player.speed;
-    }
-
-    // Move Right
-    if (keys["d"] || keys["arrowright"]) {
-        player.x += player.speed;
-    }
-
-    // Keep spaceship inside canvas
+    /* Keep Spaceship Inside Canvas */
 
     player.x = Math.max(
         0,
@@ -290,7 +410,6 @@ function movePlayer() {
         0,
         Math.min(canvas.height - player.height, player.y)
     );
-
 }
 
 function moveEnemy() {
@@ -625,8 +744,14 @@ function drawGame() {
 function resetControls() {
 
     isShooting = false;
+
+    // Reset Touch Controls
     isDragging = false;
 
+    // Reset Joystick Controls
+    resetJoystick();
+
+    // Reset Desktop Controls
     Object.keys(keys).forEach(function(key) {
         keys[key] = false;
     });
