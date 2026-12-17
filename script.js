@@ -124,7 +124,6 @@ const bulletSettings = {
     color: "#ff2200"
 };
 
-
 /* =================================
    5. KEYBOARD CONTROLS
 ================================= */
@@ -137,27 +136,26 @@ document.addEventListener("keydown", function(event) {
 
     keys[key] = true;
 
-    // Prevent arrow keys and spacebar from scrolling
-    if (key.startsWith("arrow") || key === " ") {
+    if (key.startsWith("arrow") || event.code === "Space") {
         event.preventDefault();
     }
 
     // Desktop Spacebar Controls
-    if (key === " " && !isMobile) {
+    if (!isMobile && event.code === "Space") {
 
         // Start or restart game
-        if (!gameRunning && !event.repeat) {
+        if (!gameRunning) {
 
-            startBtn.click();
+            if (!event.repeat) {
+                startGame();
+            }
+
             return;
-
         }
 
         // Shoot during gameplay
-        if (gameRunning && !gamePaused) {
-
+        if (!gamePaused) {
             isShooting = true;
-
         }
     }
 
@@ -169,7 +167,7 @@ document.addEventListener("keyup", function(event) {
 
     keys[key] = false;
 
-    if (key === " ") {
+    if (event.code === "Space") {
         isShooting = false;
     }
 
@@ -858,7 +856,8 @@ function gameLoop() {
    10. START GAME LOOP
 ================================= */
 
-startBtn.addEventListener("click", function () {
+function startGame() {
+
     score = 0;
     lives = 3;
 
@@ -878,6 +877,7 @@ startBtn.addEventListener("click", function () {
     enemies[2].y = 100;
 
     bullets.length = 0;
+
     isShooting = false;
     lastShotTime = 0;
     isDragging = false;
@@ -897,7 +897,10 @@ startBtn.addEventListener("click", function () {
     if (!gamePaused) {
         gameLoop();
     }
-});
+}
+
+// Start or restart using button
+startBtn.addEventListener("click", startGame);
 
 drawGame();
 
