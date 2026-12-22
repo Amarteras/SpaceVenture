@@ -61,9 +61,9 @@ const shootDelay = 200;
 let level = 1;
 let speedMultiplier = 1;
 
-const pointsPerLevel = 100;
+const pointsPerLevel = 1000;
 const maxLevel = 10;
-const speedIncrease = 0.15;
+const speedIncrease = 0.25;
 
 let levelUpTimeout = null;
 
@@ -600,12 +600,10 @@ function moveEnemy() {
     enemies.forEach(function(enemy) {
 
         // enemy makin laju bila level naik
-
         enemy.y += enemy.speed * speedMultiplier;
 
 
         // respawn enemy bila sampai bawah
-
         if (enemy.y > canvas.height) {
 
             enemy.y = -enemy.height;
