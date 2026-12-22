@@ -64,6 +64,8 @@ let speedMultiplier = 1;
 const pointsPerLevel = 1000;
 const maxLevel = 10;
 const speedIncrease = 0.25;
+// speed ikut jenis device
+const deviceSpeedMultiplier = isMobile ? 1 : 0.7;
 
 let levelUpTimeout = null;
 
@@ -600,7 +602,8 @@ function moveEnemy() {
     enemies.forEach(function(enemy) {
 
         // enemy makin laju bila level naik
-        enemy.y += enemy.speed * speedMultiplier;
+        // adjust speed ikut level dan device
+        enemy.y += enemy.speed * speedMultiplier * deviceSpeedMultiplier;
 
 
         // respawn enemy bila sampai bawah
