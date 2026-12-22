@@ -752,11 +752,24 @@ function updateDifficulty() {
 
         speedMultiplier = 1 + (level - 1) * speedIncrease;
 
+        // check difficulty dalam console
+        console.log("Level:", level);
+        console.log("Speed multiplier:", speedMultiplier);
+        console.log("Device:", isMobile ? "Mobile" : "Desktop");
+
+        enemies.forEach(function(enemy) {
+
+            console.log(
+                "Enemy speed:",
+                enemy.speed * speedMultiplier
+            );
+
+        });
+
         levelDisplay.textContent = level;
 
 
         // show notification
-
         levelUpMessage.textContent = "LEVEL " + level + "!";
 
         levelUpMessage.style.display = "block";
