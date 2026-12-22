@@ -554,3 +554,61 @@ and (orientation: portrait) {
     }
 
 }
+
+/* 13. level system */
+
+#level {
+    color: #22d3ee;
+    text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+}
+
+
+/* notification bila naik level */
+
+#levelUpMessage {
+    position: absolute;
+
+    top: 15%;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    color: #22d3ee;
+
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 3px;
+
+    text-shadow: 0 0 15px #22d3ee;
+
+    display: none;
+    pointer-events: none;
+}
+
+
+/* bagi empat kotak muat dalam phone */
+
+@media screen and (hover: none) and (pointer: coarse) {
+
+    .game-info {
+        gap: 4px;
+    }
+
+    .info-box {
+        padding: 8px 2px;
+    }
+
+    .info-box span {
+        font-size: 9px;
+        letter-spacing: 0;
+    }
+
+    .info-box h2 {
+        font-size: 18px;
+    }
+
+    #levelUpMessage {
+        font-size: 20px;
+    }
+
+}

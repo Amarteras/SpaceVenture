@@ -10,6 +10,9 @@ const scoreDisplay = document.getElementById("score");
 const highScoreDisplay = document.getElementById("highScore");
 const livesDisplay = document.getElementById("lives");
 
+const levelDisplay = document.getElementById("level");
+const levelUpMessage = document.getElementById("levelUpMessage");
+
 const gameOverlay = document.getElementById("gameOverlay");
 const startBtn = document.getElementById("startBtn");
 
@@ -52,6 +55,17 @@ let isShooting = false;
 let lastShotTime = 0;
 
 const shootDelay = 200;
+
+/* difficulty settings */
+
+let level = 1;
+let speedMultiplier = 1;
+
+const pointsPerLevel = 100;
+const maxLevel = 10;
+const speedIncrease = 0.15;
+
+let levelUpTimeout = null;
 
 
 /* high score variables */
@@ -579,11 +593,15 @@ function movePlayer() {
 
 /* 10. enemy movement */
 
+/* 10. enemy movement */
+
 function moveEnemy() {
 
     enemies.forEach(function(enemy) {
 
-        enemy.y += enemy.speed;
+        // enemy makin laju bila level naik
+
+        enemy.y += enemy.speed * speedMultiplier;
 
 
         // respawn enemy bila sampai bawah
@@ -716,6 +734,52 @@ function moveBullets() {
 
 }
 
+/* difficulty system */
+
+function updateDifficulty() {
+
+    // kira level berdasarkan score
+
+    const newLevel = Math.min(
+        maxLevel,
+        Math.floor(score / pointsPerLevel) + 1
+    );
+
+
+    // update kalau player naik level
+
+    if (newLevel > level) {
+
+        level = newLevel;
+
+        speedMultiplier = 1 + (level - 1) * speedIncrease;
+
+        levelDisplay.textContent = level;
+
+
+        // show notification
+
+        levelUpMessage.textContent = "LEVEL " + level + "!";
+
+        levelUpMessage.style.display = "block";
+
+
+        // clear timer lama
+
+        clearTimeout(levelUpTimeout);
+
+
+        // hide notification selepas 1.5 saat
+
+        levelUpTimeout = setTimeout(function() {
+
+            levelUpMessage.style.display = "none";
+
+        }, 1500);
+
+    }
+
+}
 
 /* 13. high score system */
 
@@ -791,19 +855,18 @@ function checkCollision() {
 
 
                 // tambah score
-
                 score += enemy.points;
 
                 scoreDisplay.textContent = score;
 
 
                 // check kalau pecah high score
-
                 updateHighScore();
 
+                // check kalau player naik level
+                updateDifficulty();
 
                 // respawn enemy
-
                 enemy.y = -enemy.height;
 
                 enemy.x = Math.random() *
@@ -887,14 +950,16 @@ function endGame() {
 
     resetControls();
 
+    // hide level notification bila game over
+    clearTimeout(levelUpTimeout);
+
+    levelUpMessage.style.display = "none";
 
     // show game over screen
-
     gameOverlay.style.display = "flex";
 
 
     // tukar title kalau pecah rekod
-
     if (isNewHighScore) {
 
         gameOverlay.querySelector("h2").textContent =
@@ -1382,18 +1447,28 @@ function gameLoop() {
 }
 
 
-/* 24. start dan restart game */
+/* 24. start-restart game */
 
 function startGame() {
 
     // reset score dan lives
-
     score = 0;
     lives = 3;
 
+    // reset level dan difficulty
+    level = 1;
+    speedMultiplier = 1;
+
+    levelDisplay.textContent = level;
+
+
+    // clear notification lama
+    clearTimeout(levelUpTimeout);
+
+    levelUpMessage.style.display = "none";
+
 
     // reset status new high score, bukan rekod lama
-
     isNewHighScore = false;
 
     scoreDisplay.textContent = score;

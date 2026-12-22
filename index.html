@@ -7,7 +7,7 @@
 
     <title>Space Venture - Space Shooter</title>
 
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 
 <body>
@@ -38,7 +38,7 @@
         </header>
 
 
-        <!-- score, high score dan lives -->
+        <!-- score/high score/lives -->
         <section class="game-info">
 
             <div class="info-box">
@@ -49,6 +49,11 @@
             <div class="info-box">
                 <span>HIGH SCORE</span>
                 <h2 id="highScore">0</h2>
+            </div>
+
+            <div class="info-box">
+                <span>LEVEL</span>
+                <h2 id="level">1</h2>
             </div>
 
             <div class="info-box">
@@ -63,6 +68,9 @@
         <section class="game-area">
 
             <canvas id="gameCanvas"></canvas>
+
+            <!-- notification bila naik level -->
+            <div id="levelUpMessage">LEVEL UP!</div>
 
             <!-- start dan game over screen -->
             <div class="game-overlay" id="gameOverlay">
@@ -120,7 +128,7 @@
 
     </main>
 
-    <script src="script.js?v=6"></script>
+    <script src="script.js?v=7"></script>
 
 </body>
 
